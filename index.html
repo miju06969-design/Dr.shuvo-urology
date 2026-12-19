@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Digital Prescription - Dr. Md. Fojlur Rahman Shuvo</title>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #1b5e20;
+      --primary-light: #e8f5e9;
+      --accent: #00695c;
+      --text: #1f2937;
+      --muted: #4b5563;
+      --border: #cbd5e1;
+      --bg: #f1f5f9;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Hind Siliguri', 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 16px;
+    }
+    .toolbar {
+      max-width: 210mm;
+      margin: 0 auto 14px auto;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      background: #fff;
+      padding: 12px 16px;
+      border-radius: 8px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+      align-items: center;
+      justify-content: space-between;
+    }
+    .btn {
+      padding: 8px 14px;
+      border: none;
+      border-radius: 6px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: #144618; }
+    .btn-secondary { background: #e2e8f0; color: #1e293b; }
+    .btn-secondary:hover { background: #cbd5e1; }
+    .btn-danger { background: #fee2e2; color: #b91c1c; }
+    .btn-danger:hover { background: #fecaca; }
+
+    /* A4 Prescription Pad */
+    .pad {
+      width: 210mm;
+      min-height: 297mm;
+      margin: 0 auto;
+      background: #fff;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.12);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+    }
+    .header {
+      background: linear-gradient(135deg, #dcedc8 0%, #c8e6c9 100%);
+      border-bottom: 3px solid var(--primary);
+      padding: 14px 20px;
+    }
+    .header-top {
+      text-align: center;
+      margin-bottom: 8px;
+    }
+    .header-top .title-main {
+      display: inline-block;
+      background: var(--primary);
+      color: #fff;
+      padding: 3px 16px;
+      border-radius: 20px;
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    .header-top .subtitle {
+      font-size: 14px;
+      font-weight: 600;
+      color: #0d3b1e;
+    }
+    .header-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 0.6fr 1.2fr;
+      align-items: center;
+      gap: 10px;
+      margin-top: 6px;
+    }
+    .doc-bn h2 { font-size: 19px; color: #0b4619; font-weight: 700; line-height: 1.2; }
+    .doc-bn p { font-size: 12.5px; color: #1e293b; line-height: 1.35; }
+    .doc-en { text-align: right; font-family: 'Inter', sans-serif; }
+    .doc-en h2 { font-size: 16.5px; color: #0b4619; font-weight: 700; line-height: 1.2; }
+    .doc-en p { font-size: 11.5px; color: #1e293b; line-height: 1.35; }
+    .logo-center {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    .logo-badge {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: #fff;
+      border: 2px solid var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+      color: #b71c1c;
+      font-weight: 700;
+    }
+
+    /* Patient Info */
+    .patient-bar {
+      padding: 8px 20px;
+      border-bottom: 2px solid var(--border);
+      background: #f8fafc;
+      display: grid;
+      grid-template-columns: 2fr 0.8fr 1.6fr 1fr;
+      gap: 8px 12px;
+      font-size: 13px;
+    }
+    .field-inline {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .field-inline label { font-weight: 600; white-space: nowrap; color: #0f172a; }
+    .field-inline input {
+      width: 100%;
+      border: none;
+      border-bottom: 1px dashed #64748b;
+      background: transparent;
+      font-family: inherit;
+      font-size: 13px;
+      padding: 2px 4px;
+      outline: none;
+    }
+    .field-inline input:focus { border-bottom-color: var(--primary); background: #fff; }
+
+    /* Body Grid */
+    .rx-body {
+      display: grid;
+      grid-template-columns: 34% 66%;
+      flex: 1;
+      min-height: 185mm;
+    }
+    .left-col {
+      border-right: 2px solid var(--border);
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .right-col {
+      padding: 14px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .section-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--primary);
+      border-bottom: 1.5px solid #e2e8f0;
+      padding-bottom: 2px;
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    textarea {
+      width: 100%;
+      border: 1px solid #e2e8f0;
+      border-radius: 4px;
+      padding: 6px;
+      font-family: inherit;
+      font-size: 13px;
+      resize: vertical;
+      outline: none;
+      line-height: 1.4;
+    }
+    textarea:focus { border-color: var(--primary); }
+
+    /* Co-morbid buttons */
+    .comorbid-list { display: flex; flex-direction: column; gap: 5px; }
+    .comorbid-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      padding: 3px 6px;
+      background: #f8fafc;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    .status-pill {
+      padding: 1px 8px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 700;
+      background: #e2e8f0;
+      color: #475569;
+    }
+    .status-pill.pos { background: #fee2e2; color: #b91c1c; }
+
+    /* Autocomplete Input */
+    .ac-wrapper { position: relative; margin-bottom: 6px; }
+    .ac-input {
+      width: 100%;
+      padding: 7px 10px;
+      border: 1.5px solid var(--border);
+      border-radius: 6px;
+      font-family: inherit;
+      font-size: 13.5px;
+      outline: none;
+    }
+    .ac-input:focus { border-color: var(--primary); box-shadow: 0 0 0 2px rgba(27,94,32,0.1); }
+    .ac-dropdown {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      background: #fff;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      max-height: 200px;
+      overflow-y: auto;
+      z-index: 100;
+      box-shadow: 0 6px 14px rgba(0,0,0,0.12);
+      display: none;
+    }
+    .ac-item {
+      padding: 7px 10px;
+      font-size: 13px;
+      cursor: pointer;
+      border-bottom: 1px solid #f1f5f9;
+    }
+    .ac-item:hover { background: var(--primary-light); color: var(--primary); }
+    .ac-item small { color: var(--muted); display: block; font-size: 11px; }
+
+    /* Medicine / Test List */
+    .item-list { list-style: none; display: flex; flex-direction: column; gap: 6px; }
+    .rx-item {
+      padding: 6px 8px;
+      background: #f8fafc;
+      border-left: 3px solid var(--primary);
+      border-radius: 4px;
+      position: relative;
+    }
+    .rx-item-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 600;
+      font-size: 14px;
+    }
+    .rx-item-controls {
+      display: grid;
+      grid-template-columns: 1fr 1fr 0.8fr;
+      gap: 6px;
+      margin-top: 4px;
+    }
+    .rx-item-controls input, .rx-item-controls select {
+      font-family: inherit;
+      font-size: 12.5px;
+      padding: 3px 6px;
+      border: 1px solid #cbd5e1;
+      border-radius: 4px;
+      background: #fff;
+    }
+    .del-btn {
+      background: none;
+      border: none;
+      color: #dc2626;
+      font-size: 16px;
+      cursor: pointer;
+      padding: 0 4px;
+      font-weight: bold;
+    }
+    .test-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      padding: 3px 6px;
+      background: #f8fafc;
+      border-radius: 4px;
+    }
+
+    /* Footer */
+    .footer-note {
+      text-align: center;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 6px;
+      border-top: 1px solid #cbd5e1;
+      color: #1e293b;
+    }
+    .footer {
+      background: #c8e6c9;
+      border-top: 3px solid var(--primary);
+      padding: 10px 20px;
+      display: grid;
+      grid-template-columns: 1.5fr 1fr 1fr;
+      gap: 10px;
+      font-size: 12.5px;
+      color: #0b3d17;
+    }
+    .footer h4 { font-size: 13.5px; font-weight: 700; margin-bottom: 2px; color: var(--primary); }
+    .footer .serial { text-align: center; }
+    .footer .time { text-align: right; }
+
+    /* Print Styles */
+    @media print {
+      body { background: #fff; padding: 0; }
+      .toolbar, .ac-wrapper, .del-btn { display: none !important; }
+      .pad { box-shadow: none; width: 100%; min-height: 297mm; }
+      textarea { border: none; resize: none; padding: 0; }
+      .rx-item { background: transparent; border-left: none; padding: 3px 0; }
+      .rx-item-controls input, .rx-item-controls select { border: none; background: transparent; appearance: none; padding: 0; }
+      .test-item { background: transparent; padding: 2px 0; }
+      .comorbid-item { background: transparent; padding: 1px 0; }
+      .field-inline input { border-bottom: 1px dotted #94a3b8; }
+      @page { size: A4; margin: 0; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="toolbar">
+    <div>
+      <strong style="color:var(--primary); font-size:15px;">ডিজিটাল প্রেসক্রিপশন সিস্টেম</strong>
+      <div style="font-size:12px; color:#64748b;">১১৫+ মেডিসিন ও ৫৫+ টেস্ট অটোকমপ্লিট</div>
+    </div>
+    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+      <button class="btn btn-secondary" onclick="loadSample()">স্যাম্পল লোড করুন</button>
+      <button class="btn btn-danger" onclick="clearForm()">নতুন / ক্লিয়ার</button>
+      <button class="btn btn-primary" onclick="window.print()">🖨️ প্রিন্ট / PDF সেভ</button>
+    </div>
+  </div>
+
+  <div class="pad">
+    <!-- Header -->
+    <div class="header">
+      <div class="header-top">
+        <div class="title-main">ইউরোলজি কিডনী রোগ বিশেষজ্ঞ ও সার্জন</div>
+        <div class="subtitle">কিডনি, মূত্রথলী, প্রস্টেট, মূত্রনালী, পুরুষ বন্ধ্যাত্ব, যৌনতন্ত্র বিশেষজ্ঞ ও সার্জন</div>
+      </div>
+      <div class="header-grid">
+        <div class="doc-bn">
+          <h2>ডাঃ মোঃ ফজলুর রহমান শুভ</h2>
+          <p>এমবিবিএস, বিসিএস (স্বাস্থ্য)<br>এমএস (ইউরোলজি)<br>ইউরোলজি বিশেষজ্ঞ ও সার্জন<br>রংপুর মেডিকেল কলেজ হাসপাতাল<br>বিএমডিসি রেজিঃ নং- এ-৬৩৩৯৭</p>
+        </div>
+        <div class="logo-center">
+          <div class="logo-badge">⚕</div>
+        </div>
+        <div class="doc-en">
+          <h2>Dr. Md. Fojlur Rahman Shuvo</h2>
+          <p>MBBS, BCS (Health)<br>MS (Urology)<br>Urology Specialist & Surgeon<br>Rangpur Medical College Hospital<br>BMDC Reg. No- A-63397</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Patient Info -->
+    <div class="patient-bar">
+      <div class="field-inline"><label>নাম:</label><input type="text" id="pName" placeholder="রোগীর নাম"></div>
+      <div class="field-inline"><label>বয়স:</label><input type="text" id="pAge" placeholder="যেমন: 36 Y"></div>
+      <div class="field-inline"><label>ঠিকানা:</label><input type="text" id="pAddress" placeholder="ঠিকানা"></div>
+      <div class="field-inline"><label>তারিখ:</label><input type="date" id="pDate"></div>
+      <div class="field-inline" style="grid-column: span 2;"><label>Referred By:</label><input type="text" id="pRef" placeholder="ডাক্তারের নাম"></div>
+      <div class="field-inline"><label>Phone:</label><input type="text" id="pPhone" placeholder="মোবাইল নম্বর"></div>
+      <div class="field-inline"><label>ID:</label><input type="text" id="pId" placeholder="ID"></div>
+    </div>
+
+    <!-- Body -->
+    <div class="rx-body">
+      <!-- Left Column -->
+      <div class="left-col">
+        <div>
+          <div class="section-title">Chief Complaint</div>
+          <textarea id="cc" rows="3" placeholder="• Dysuria&#10;• LBP (Low Back Pain)"></textarea>
+        </div>
+
+        <div>
+          <div class="section-title">Co-morbid condition:</div>
+          <div class="comorbid-list">
+            <div class="comorbid-item" onclick="toggleComorbid(this)"><span>HTN</span><span class="status-pill">(-)</span></div>
+            <div class="comorbid-item" onclick="toggleComorbid(this)"><span>DM</span><span class="status-pill">(-)</span></div>
+            <div class="comorbid-item" onclick="toggleComorbid(this)"><span>Br. Asthma / COPD</span><span class="status-pill">(-)</span></div>
+            <div class="comorbid-item" onclick="toggleComorbid(this)"><span>IHD</span><span class="status-pill">(-)</span></div>
+          </div>
+        </div>
+
+        <div>
+          <div class="section-title">Investigation / Tests</div>
+          <div class="ac-wrapper">
+            <input type="text" class="ac-input" id="testSearch" placeholder="টেস্টের প্রথম অক্ষর লিখুন (যেমন: C, U, X)..." autocomplete="off">
+            <div class="ac-dropdown" id="testDropdown"></div>
+          </div>
+          <ul class="item-list" id="testList"></ul>
+        </div>
+      </div>
+
+      <!-- Right Column -->
+      <div class="right-col">
+        <div>
+          <div class="section-title">Diagnosis</div>
+          <textarea id="diagnosis" rows="2" placeholder="• Left Renal cyst"></textarea>
+        </div>
+
+        <div>
+          <div class="section-title">Treatment Plan</div>
+          <textarea id="plan" rows="2" placeholder="• Laparoscopic decortication..."></textarea>
+        </div>
+
+        <div style="flex:1;">
+          <div class="section-title" style="font-size:18px; color:#0f172a;">Rx,</div>
+          <div class="ac-wrapper">
+            <input type="text" class="ac-input" id="medSearch" placeholder="ওষুধের প্রথম অক্ষর লিখুন (যেমন: R, T, C, N)..." autocomplete="off">
+            <div class="ac-dropdown" id="medDropdown"></div>
+          </div>
+          <ul class="item-list" id="medList"></ul>
+        </div>
+
+        <div>
+          <div class="section-title">Advices (পরামর্শ)</div>
+          <textarea id="advices" rows="3">১. পানি ৩ লিটার পান করবেন।
+২. চা, কফি, ড্রিংক্স, জুস নিষেধ।</textarea>
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="footer-note">• পরবর্তী সাক্ষাতের সময় অবশ্যই ব্যবস্থাপত্র ও পরীক্ষার রিপোর্ট সঙ্গে আনবেন।</div>
+    <div class="footer">
+      <div>
+        <h4>চেম্বার: হাইপারটেনশন এ্যান্ড রিসার্চ সেন্টার, রংপুর</h4>
+        <div>হোল্ডিং নং- ১৩/২, হাইপারটেনশন সেন্টার লেন<br>জেল রোড, ধাপ, রংপুর।</div>
+      </div>
+      <div class="serial">
+        <h4>সিরিয়ালের জন্য:</h4>
+        <div>০১৭৯৫৫১০৫৯৮ (মিজু)<br>০১৮৩২-৩১৪৪৭৭</div>
+      </div>
+      <div class="time">
+        <h4>সাক্ষাতের সময়:</h4>
+        <div>শনি থেকে বৃহস্পতিবার<br>বিকাল ৩টা - রাত ৮টা</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Set today's date & auto ID
+    const today = new Date();
+    document.getElementById('pDate').valueAsDate = today;
+    document.getElementById('pId').value =
+      String(today.getDate()).padStart(2,'0') +
+      String(today.getMonth()+1).padStart(2,'0') +
+      String(today.getFullYear()).slice(-2) +
+      Math.floor(10 + Math.random()*89);
+
+    // 115+ Medicines Database (Urology + Common)
+    const medicines = [
+      {name:"Cap. Rapasin 8 mg", gen:"Silodosin"},
+      {name:"Cap. Rapasin 4 mg", gen:"Silodosin"},
+      {name:"Cap. Silodos 8 mg", gen:"Silodosin"},
+      {name:"Cap. Uromax 0.4 mg", gen:"Tamsulosin"},
+      {name:"Cap. Tamsin 0.4 mg", gen:"Tamsulosin"},
+      {name:"Cap. Maxpro 20 mg", gen:"Esomeprazole"},
+      {name:"Cap. Maxpro 40 mg", gen:"Esomeprazole"},
+      {name:"Cap. Seclo 20 mg", gen:"Omeprazole"},
+      {name:"Cap. Sergel 20 mg", gen:"Esomeprazole"},
+      {name:"Cap. Sergel 40 mg", gen:"Esomeprazole"},
+      {name:"Cap. Pantonix 20 mg", gen:"Pantoprazole"},
+      {name:"Tab. Napa 500 mg", gen:"Paracetamol"},
+      {name:"Tab. Napa Extend 665 mg", gen:"Paracetamol"},
+      {name:"Tab. Ace Plus", gen:"Paracetamol + Caffeine"},
+      {name:"Tab. Ciprocin 500 mg", gen:"Ciprofloxacin"},
+      {name:"Tab. Ciprocin 750 mg", gen:"Ciprofloxacin"},
+      {name:"Tab. Levofloxacin 500 mg", gen:"Levofloxacin"},
+      {name:"Tab. Levo 500 mg", gen:"Levofloxacin"},
+      {name:"Tab. Cef-3 200 mg", gen:"Cefixime"},
+      {name:"Tab. Cef-3 400 mg", gen:"Cefixime"},
+      {name:"Cap. Cefim-3 200 mg", gen:"Cefixime"},
+      {name:"Cap. Cefim-3 400 mg", gen:"Cefixime"},
+      {name:"Tab. Kilmax 500 mg", gen:"Cefuroxime"},
+      {name:"Tab. Kilmax 250 mg", gen:"Cefuroxime"},
+      {name:"Tab. Furocef 500 mg", gen:"Cefuroxime"},
+      {name:"Tab. Moxacil 500 mg", gen:"Amoxicillin"},
+      {name:"Tab. Moxiclav 625 mg", gen:"Amoxicillin + Clavulanic Acid"},
+      {name:"Tab. Nitrofurantoin 100 mg", gen:"Nitrofurantoin"},
+      {name:"Tab. Nintoin SR 100 mg", gen:"Nitrofurantoin"},
+      {name:"Tab. Urobac 100 mg", gen:"Nitrofurantoin"},
+      {name:"Tab. Azin 500 mg", gen:"Azithromycin"},
+      {name:"Tab. Zimax 500 mg", gen:"Azithromycin"},
+      {name:"Tab. Doxycap 100 mg", gen:"Doxycycline"},
+      {name:"Tab. Filmet 400 mg", gen:"Metronidazole"},
+      {name:"Tab. Amodis 400 mg", gen:"Metronidazole"},
+      {name:"Tab. Alfuzosin 10 mg", gen:"Alfuzosin"},
+      {name:"Tab. Xatral XL 10 mg", gen:"Alfuzosin"},
+      {name:"Tab. Dutasteride 0.5 mg", gen:"Dutasteride"},
+      {name:"Tab. Finasteride 5 mg", gen:"Finasteride"},
+      {name:"Cap. Duodart", gen:"Dutasteride + Tamsulosin"},
+      {name:"Tab. Mirabegron 25 mg", gen:"Mirabegron"},
+      {name:"Tab. Mirabegron 50 mg", gen:"Mirabegron"},
+      {name:"Tab. Solifenacin 5 mg", gen:"Solifenacin"},
+      {name:"Tab. Solifenacin 10 mg", gen:"Solifenacin"},
+      {name:"Tab. Tolterodine 2 mg", gen:"Tolterodine"},
+      {name:"Tab. Oxybutynin 5 mg", gen:"Oxybutynin"},
+      {name:"Tab. Darifenacin 7.5 mg", gen:"Darifenacin"},
+      {name:"Tab. Tadalafil 5 mg", gen:"Tadalafil"},
+      {name:"Tab. Tadalafil 10 mg", gen:"Tadalafil"},
+      {name:"Tab. Tadalafil 20 mg", gen:"Tadalafil"},
+      {name:"Tab. Sildenafil 50 mg", gen:"Sildenafil"},
+      {name:"Tab. Sildenafil 100 mg", gen:"Sildenafil"},
+      {name:"Tab. Dapoxetine 30 mg", gen:"Dapoxetine"},
+      {name:"Tab. Dapoxetine 60 mg", gen:"Dapoxetine"},
+      {name:"Tab. Rolac 10 mg", gen:"Ketorolac"},
+      {name:"Tab. Toradolin 10 mg", gen:"Ketorolac"},
+      {name:"Tab. Clofenac 50 mg", gen:"Diclofenac Sodium"},
+      {name:"Supp. Clofenac 50 mg", gen:"Diclofenac Sodium"},
+      {name:"Tab. Naprosyn 500 mg", gen:"Naproxen"},
+      {name:"Tab. Naprox-A 500/20", gen:"Naproxen + Esomeprazole"},
+      {name:"Tab. Etorix 60 mg", gen:"Etoricoxib"},
+      {name:"Tab. Etorix 90 mg", gen:"Etoricoxib"},
+      {name:"Tab. Etorix 120 mg", gen:"Etoricoxib"},
+      {name:"Tab. Algic 50 mg", gen:"Tiemonium Methylsulphate"},
+      {name:"Tab. Viseral 50 mg", gen:"Tiemonium Methylsulphate"},
+      {name:"Tab. Spasmo 50 mg", gen:"Tiemonium Methylsulphate"},
+      {name:"Tab. Drotaverine 40 mg", gen:"Drotaverine"},
+      {name:"Tab. No-Spa 40 mg", gen:"Drotaverine"},
+      {name:"Tab. No-Spa Forte 80 mg", gen:"Drotaverine"},
+      {name:"Tab. Phenazopyridine 100 mg", gen:"Phenazopyridine"},
+      {name:"Tab. Pyridium 100 mg", gen:"Phenazopyridine"},
+      {name:"Syp. Alkalin", gen:"Disodium Hydrogen Citrate"},
+      {name:"Syp. Citralka", gen:"Disodium Hydrogen Citrate"},
+      {name:"Syp. Uro-Cit", gen:"Potassium Citrate"},
+      {name:"Tab. Urocit-K 10 mEq", gen:"Potassium Citrate"},
+      {name:"Tab. Allopurinol 100 mg", gen:"Allopurinol"},
+      {name:"Tab. Febuxostat 40 mg", gen:"Febuxostat"},
+      {name:"Tab. Febuxostat 80 mg", gen:"Febuxostat"},
+      {name:"Tab. Lasix 40 mg", gen:"Furosemide"},
+      {name:"Tab. Fusid 40 mg", gen:"Furosemide"},
+      {name:"Tab. Frulac 40/50", gen:"Furosemide + Spironolactone"},
+      {name:"Tab. Amlodipine 5 mg", gen:"Amlodipine"},
+      {name:"Tab. Bizoran 5/20", gen:"Amlodipine + Olmesartan"},
+      {name:"Tab. Losart 50 mg", gen:"Losartan"},
+      {name:"Tab. Metformin 500 mg", gen:"Metformin"},
+      {name:"Tab. Comet 500 mg", gen:"Metformin"},
+      {name:"Tab. Rosuva 10 mg", gen:"Rosuvastatin"},
+      {name:"Tab. Atova 10 mg", gen:"Atorvastatin"},
+      {name:"Tab. Ecosprin 75 mg", gen:"Aspirin"},
+      {name:"Tab. Clopid 75 mg", gen:"Clopidogrel"},
+      {name:"Tab. Tranexamic Acid 500 mg", gen:"Tranexamic Acid"},
+      {name:"Tab. Trapax 500 mg", gen:"Tranexamic Acid"},
+      {name:"Cap. Vit-E 400 IU", gen:"Vitamin E"},
+      {name:"Tab. Folic Acid 5 mg", gen:"Folic Acid"},
+      {name:"Tab. Zinc 20 mg", gen:"Zinc Sulfate"},
+      {name:"Tab. L-Carnitine 500 mg", gen:"Levocarnitine"},
+      {name:"Cap. Co-Enzyme Q10 100 mg", gen:"CoQ10"},
+      {name:"Tab. Clomiphene 50 mg", gen:"Clomiphene Citrate"},
+      {name:"Tab. Tamoxifen 20 mg", gen:"Tamoxifen"},
+      {name:"Tab. Letrozole 2.5 mg", gen:"Letrozole"},
+      {name:"Tab. Bicalutamide 50 mg", gen:"Bicalutamide"},
+      {name:"Inj. Ceftriaxone 1 gm IV", gen:"Ceftriaxone"},
+      {name:"Inj. Meropenem 1 gm IV", gen:"Meropenem"},
+      {name:"Inj. Amikacin 500 mg IV/IM", gen:"Amikacin"},
+      {name:"Inj. Gentamicin 80 mg IV/IM", gen:"Gentamicin"},
+      {name:"Inj. Ketorolac 30 mg IM/IV", gen:"Ketorolac"},
+      {name:"Inj. Tiemonium 5 mg IV/IM", gen:"Tiemonium"},
+      {name:"Inj. Ondansetron 8 mg IV", gen:"Ondansetron"},
+      {name:"Tab. Emistat 8 mg", gen:"Ondansetron"},
+      {name:"Tab. Paloxi 0.5 mg", gen:"Palonosetron"},
+      {name:"Tab. Domperidone 10 mg", gen:"Domperidone"},
+      {name:"Tab. Deflux 10 mg", gen:"Domperidone"},
+      {name:"Tab. Montelukast 10 mg", gen:"Montelukast"},
+      {name:"Tab. Fexofenadine 120 mg", gen:"Fexofenadine"},
+      {name:"Tab. Alatrol 10 mg", gen:"Cetirizine"},
+      {name:"Tab. Clonazepam 0.5 mg", gen:"Clonazepam"},
+      {name:"Tab. Rivotril 0.5 mg", gen:"Clonazepam"},
+      {name:"Tab. Amitriptyline 10 mg", gen:"Amitriptyline"},
+      {name:"Tab. Pregabalin 50 mg", gen:"Pregabalin"},
+      {name:"Tab. Gabapentin 100 mg", gen:"Gabapentin"},
+      {name:"Tab. Lactulose 100 ml Syp", gen:"Lactulose"}
+    ];
+
+    // 55+ Medical & Urology Tests Database
+    const tests = [
+      "CBC",
+      "S. Creatinine",
+      "eGFR",
+      "Blood Urea / BUN",
+      "S. Electrolytes",
+      "S. Uric Acid",
+      "S. Calcium",
+      "S. Phosphate",
+      "RBS",
+      "FBS",
+      "2HABF",
+      "HbA1c",
+      "Lipid Profile",
+      "LFT / SGPT",
+      "S. Bilirubin",
+      "S. Albumin",
+      "TSH",
+      "FT4",
+      "S. PSA (Total)",
+      "Free PSA",
+      "Urine R/M/E",
+      "Urine C/S",
+      "Urine for AFB",
+      "Urine for Malignant Cell",
+      "24 Hours Urine Protein",
+      "Spot Urine ACR",
+      "Uroflowmetry",
+      "USG of Whole Abdomen",
+      "USG of KUB with PVR",
+      "USG of Scrotum / Testis with Color Doppler",
+      "USG of Prostate (TRUS)",
+      "X-ray Chest P/A view",
+      "X-ray KUB",
+      "CT Urogram (CT-IVU)",
+      "CT Scan of KUB (Non-contrast)",
+      "IVU (Intravenous Urogram)",
+      "MCU (Micturating Cystourethrogram)",
+      "RGU (Retrograde Urethrogram)",
+      "Renogram (DTPA)",
+      "Renogram (DMSA)",
+      "ECG",
+      "Echo 2D with Color Doppler",
+      "Semen Analysis",
+      "Semen C/S",
+      "S. Testosterone (Total)",
+      "S. LH",
+      "S. FSH",
+      "S. Prolactin",
+      "S. Estradiol",
+      "HBsAg",
+      "Anti-HCV",
+      "HIV 1 & 2",
+      "VDRL",
+      "Blood Grouping & Rh Typing",
+      "BT, CT",
+      "PT / INR",
+      "APTT",
+      "CRP",
+      "ESR"
+    ];
+
+    function toggleComorbid(el) {
+      const pill = el.querySelector('.status-pill');
+      if (pill.textContent === '(-)') {
+        pill.textContent = '(+)';
+        pill.classList.add('pos');
+      } else {
+        pill.textContent = '(-)';
+        pill.classList.remove('pos');
+      }
+    }
+
+    // Medicine Autocomplete
+    const medSearch = document.getElementById('medSearch');
+    const medDropdown = document.getElementById('medDropdown');
+    const medList = document.getElementById('medList');
+
+    medSearch.addEventListener('input', function() {
+      const q = this.value.trim().toLowerCase();
+      medDropdown.innerHTML = '';
+      if (!q) { medDropdown.style.display = 'none'; return; }
+      const matches = medicines.filter(m =>
+        m.name.toLowerCase().includes(q) || m.gen.toLowerCase().includes(q)
+      ).slice(0, 15);
+      if (matches.length === 0) {
+        medDropdown.innerHTML = `<div class="ac-item" onclick="addMed('${this.value.replace(/'/g,"\\'")}', '')">+ কাস্টম যোগ করুন: <strong>${this.value}</strong></div>`;
+      } else {
+        matches.forEach(m => {
+          const div = document.createElement('div');
+          div.className = 'ac-item';
+          div.innerHTML = `<strong>${m.name}</strong><small>${m.gen}</small>`;
+          div.onclick = () => addMed(m.name, m.gen);
+          medDropdown.appendChild(div);
+        });
+      }
+      medDropdown.style.display = 'block';
+    });
+
+    function addMed(name, gen, dose="০ + ০ + ১ টি", meal="খাবার পর", dur="চলবে") {
+      const li = document.createElement('li');
+      li.className = 'rx-item';
+      const idx = medList.children.length + 1;
+      li.innerHTML = `
+        <div class="rx-item-top">
+          <span>${idx}. ${name}</span>
+          <button class="del-btn" onclick="this.closest('li').remove(); renumberMeds();">×</button>
+        </div>
+        <div class="rx-item-controls">
+          <input type="text" value="${dose}" placeholder="মাত্রা (১+০+১)">
+          <select>
+            <option ${meal==="খাবার পর"?"selected":""}>খাবার পর</option>
+            <option ${meal==="খাবার আগে"?"selected":""}>খাবার আগে</option>
+            <option ${meal==="রাতে শোয়ার আগে"?"selected":""}>রাতে শোয়ার আগে</option>
+            <option ${meal==="প্রয়োজনে"?"selected":""}>প্রয়োজনে</option>
+          </select>
+          <input type="text" value="${dur}" placeholder="সময়কাল (৭ দিন)">
+        </div>
+      `;
+      medList.appendChild(li);
+      medSearch.value = '';
+      medDropdown.style.display = 'none';
+    }
+
+    function renumberMeds() {
+      [...medList.children].forEach((li, i) => {
+        const span = li.querySelector('.rx-item-top span');
+        span.textContent = span.textContent.replace(/^\d+\./, (i+1)+'.');
+      });
+    }
+
+    // Test Autocomplete
+    const testSearch = document.getElementById('testSearch');
+    const testDropdown = document.getElementById('testDropdown');
+    const testList = document.getElementById('testList');
+
+    testSearch.addEventListener('input', function() {
+      const q = this.value.trim().toLowerCase();
+      testDropdown.innerHTML = '';
+      if (!q) { testDropdown.style.display = 'none'; return; }
+      const matches = tests.filter(t => t.toLowerCase().includes(q)).slice(0, 15);
+      if (matches.length === 0) {
+        testDropdown.innerHTML = `<div class="ac-item" onclick="addTest('${this.value.replace(/'/g,"\\'")}')">+ কাস্টম যোগ করুন: <strong>${this.value}</strong></div>`;
+      } else {
+        matches.forEach(t => {
+          const div = document.createElement('div');
+          div.className = 'ac-item';
+          div.textContent = t;
+          div.onclick = () => addTest(t);
+          testDropdown.appendChild(div);
+        });
+      }
+      testDropdown.style.display = 'block';
+    });
+
+    function addTest(name) {
+      const li = document.createElement('li');
+      li.className = 'test-item';
+      li.innerHTML = `<span>• ${name}</span><button class="del-btn" onclick="this.closest('li').remove()">×</button>`;
+      testList.appendChild(li);
+      testSearch.value = '';
+      testDropdown.style.display = 'none';
+    }
+
+    // Close dropdown on outside click
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('.ac-wrapper')) {
+        medDropdown.style.display = 'none';
+        testDropdown.style.display = 'none';
+      }
+    });
+
+    // Load Sample Data
+    function loadSample() {
+      document.getElementById('pName').value = 'Md. Khokon';
+      document.getElementById('pAge').value = '36 Y';
+      document.getElementById('pAddress').value = 'Vurugamari, Kurigram';
+      document.getElementById('pRef').value = 'Dr. Happy (Kurigram)';
+      document.getElementById('cc').value = '• Dysuria\n• LBP (Low Back Pain)';
+      document.getElementById('diagnosis').value = '• Left Renal cyst';
+      document.getElementById('plan').value = '• Laparoscopic decortication of renal cyst (left)';
+      testList.innerHTML = '';
+      ['Uroflowmetry', 'CBC', 'S. Creatinine', 'X-ray Chest P/A view', 'ECG', 'RBS'].forEach(addTest);
+      medList.innerHTML = '';
+      addMed('Cap. Rapasin 8 mg', 'Silodosin', '০ + ০ + ১ টি', 'খাবার পর', 'চলবে');
+    }
+
+    function clearForm() {
+      if (!confirm('সব তথ্য মুছে নতুন প্রেসক্রিপশন শুরু করতে চান?')) return;
+      ['pName','pAge','pAddress','pRef','pPhone','cc','diagnosis','plan'].forEach(id => document.getElementById(id).value = '');
+      medList.innerHTML = '';
+      testList.innerHTML = '';
+    }
+  </script>
+</body>
+</html>
